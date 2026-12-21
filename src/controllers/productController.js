@@ -2,7 +2,20 @@
 import { v2 as cloudinary } from "cloudinary";
 import productModel from "../models/productModel.js";
 
-const MAX_IMAGES = 3;
+const MAX_IMAGES = 5;
+
+/**
+ * Get all uploaded product images from Multer
+ */
+const getUploadedImages = (files = {}) => {
+  return [
+    ...(files.image1 || []),
+    ...(files.image2 || []),
+    ...(files.image3 || []),
+    ...(files.image4 || []),
+    ...(files.image5 || []),
+  ];
+};
 
 /**
  * Controller for add product
@@ -20,23 +33,19 @@ export const addProduct = async (req, res) => {
       bestseller,
     } = req.body;
 
-    if (!req.files) {
-      return res.status(400).json({
-        success: false,
-        message: "Please upload product images",
-      });
-    }
-
-    const image1 = req.files.image1?.[0];
-    const image2 = req.files.image2?.[0];
-    const image3 = req.files.image3?.[0];
-
-    const images = [image1, image2, image3].filter(Boolean);
+    const images = getUploadedImages(req.files);
 
     if (images.length === 0) {
       return res.status(400).json({
         success: false,
         message: "Please upload at least one product image",
+      });
+    }
+
+    if (images.length > MAX_IMAGES) {
+      return res.status(400).json({
+        success: false,
+        message: `Maximum ${MAX_IMAGES} product images are allowed`,
       });
     }
 
@@ -171,14 +180,10 @@ export const updateProduct = async (req, res) => {
       product.price = numericPrice;
     }
 
-    // Get newly uploaded files
-    const newFiles = [
-      ...(req.files?.image1 || []),
-      ...(req.files?.image2 || []),
-      ...(req.files?.image3 || []),
-    ];
+    // Get newly uploaded images (image1 to image5)
+    const newFiles = getUploadedImages(req.files);
 
-    // Check whether the frontend has sent the existing image list
+    // Check whether frontend has sent existing images
     const imagesAreBeingUpdated = existingImages !== undefined;
 
     let retainedImages = Array.isArray(product.image)
@@ -222,8 +227,7 @@ export const updateProduct = async (req, res) => {
       retainedImages = [...new Set(parsedImages)];
     }
 
-    // If new files are uploaded without existingImages,
-    // preserve all current images and append the new ones.
+    // Calculate final image count
     const finalImageCount = retainedImages.length + newFiles.length;
 
     if (imagesAreBeingUpdated || newFiles.length > 0) {

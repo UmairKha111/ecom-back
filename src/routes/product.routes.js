@@ -1,3 +1,4 @@
+
 import express from "express";
 import {
   addProduct,
@@ -12,15 +13,20 @@ import adminAuth from "../middlewares/adminAuth.js";
 
 const productRoutes = express.Router();
 
+// Allowed product image fields (maximum 5)
+const productImageFields = [
+  { name: "image1", maxCount: 1 },
+  { name: "image2", maxCount: 1 },
+  { name: "image3", maxCount: 1 },
+  { name: "image4", maxCount: 1 },
+  { name: "image5", maxCount: 1 },
+];
+
 // Add product
 productRoutes.post(
   "/add",
   adminAuth,
-  upload.fields([
-    { name: "image1", maxCount: 1 },
-    { name: "image2", maxCount: 1 },
-    { name: "image3", maxCount: 1 },
-  ]),
+  upload.fields(productImageFields),
   addProduct
 );
 
@@ -31,11 +37,7 @@ productRoutes.post("/remove", adminAuth, removeProduct);
 productRoutes.patch(
   "/update/:id",
   adminAuth,
-  upload.fields([
-    { name: "image1", maxCount: 1 },
-    { name: "image2", maxCount: 1 },
-    { name: "image3", maxCount: 1 },
-  ]),
+  upload.fields(productImageFields),
   updateProduct
 );
 
