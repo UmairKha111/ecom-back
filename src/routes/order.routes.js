@@ -8,6 +8,7 @@ import {
   allOrders,
   userOrders,
   updateStatus,
+  approveAndCreateShipment,
 } from "../controllers/orderController.js";
 import adminAuth from "../middlewares/adminAuth.js";
 import userAuth from "../middlewares/userAuth.js";
@@ -16,6 +17,7 @@ const orderRoutes = express.Router();
 // Admin features
 orderRoutes.get("/list", adminAuth, allOrders);
 orderRoutes.post("/status", adminAuth, updateStatus);
+orderRoutes.post("/approve-shipment", adminAuth, approveAndCreateShipment);
 //Payment features
 
 orderRoutes.post("/place", userAuth, placeOrder);
