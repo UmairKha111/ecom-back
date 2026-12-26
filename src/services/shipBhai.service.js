@@ -83,40 +83,43 @@ export const createShipBhaiShipment = async (order, weightGrams) => {
   const isCOD =
     String(order.paymentMethod || "COD").toLowerCase() === "cod";
 
-  const payload = {
-    orders: [
-      {
-        ship_order_id: String(order._id),
-        name: customerName,
-        shipment_name: customerName,
-        shipment_phone: String(address.phone || ""),
-        shipment_address: fullAddress,
-        shipment_city: String(address.city || ""),
-        shipment_state: String(address.state || ""),
-        shipment_pincode: String(
-          address.pinCode || address.zipcode || ""
+  
+const payload = {
+  orders: [
+    {
+      ship_order_id: String(order._id),
+      name: customerName,
+      shipment_name: customerName,
+      shipment_phone: String(address.phone || ""),
+      shipment_address: fullAddress,
+      shipment_city: String(address.city || ""),
+      shipment_state: String(address.state || ""),
+      shipment_pincode: String(
+        address.pinCode || address.zipcode || ""
+      ),
+      shipment_weight: Number(weightGrams),
+      shipment_quantity: totalQty,
+
+      payment_type: isCOD ? "cod" : "prepaid",
+      cod_amount: isCOD ? Number(order.amount || 0) : 0,
+
+      products: items.map((item) => ({
+        product_name: String(item.name || "Jewellery"),
+        product_description: String(
+          item.name || "Jewellery order"
         ),
-        shipment_weight: Number(weightGrams),
-        shipment_quantity: totalQty,
-        payment_type: isCOD ? "cod" : "prepaid",
-        cod_amount: isCOD ? Number(order.amount || 0) : 0,
-        product_name:
-          items.map((item) => item.name).filter(Boolean).join(", ") ||
-          "Jewellery",
-        product_description:
-          items.map((item) => item.name).filter(Boolean).join(", ") ||
-          "Jewellery order",
-        product_quantity: totalQty,
-        product_price: totalPrice,
-        invoice_number: String(order._id),
-        invoice_date: new Date(
-          order.date || Date.now()
-        )
-          .toISOString()
-          .slice(0, 10),
-      },
-    ],
-  };
+        product_quantity: Number(item.quantity || 1),
+        product_price: Number(item.price || 0),
+      })),
+
+      invoice_number: String(order._id),
+      invoice_date: new Date(
+        order.date || Date.now()
+      ).toISOString().slice(0, 10),
+    },
+  ],
+};
+
 
   try {
     const { data } = await axios.post(
